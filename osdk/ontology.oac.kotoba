@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-playwright
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.playwrightopaiueos.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-playwright")
+  (:iri-base "https://itonami.cloud/ns/playwright-op-aiueos#")
+
+  (class :playwright-op-aiueos/AutomationOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
+    (:primary-key :playwright-op-aiueos/entityId)
+    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/operationName :playwright-op-aiueos/selector :playwright-op-aiueos/timeoutMs :playwright-op-aiueos/isIdempotent :playwright-op-aiueos/lastExecutedAt])
+    (:invariant "isPublished(WasmArtifact) == true")
+    (:meaning "Guards that an AutomationOperation cannot be executed while its producing WasmArtifact is unpublished."))
+
+  (class :playwright-op-aiueos/WasmArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
+    (:primary-key :playwright-op-aiueos/entityId)
+    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/artifactPath :playwright-op-aiueos/sourceHash :playwright-op-aiueos/buildTimestamp :playwright-op-aiueos/isPublished :playwright-op-aiueos/sizeBytes])
+    (:invariant "namespace != '' && method in {'GET','POST','PUT','DELETE'}")
+    (:meaning "Ensures every XRPCEndpoint has a valid namespace and method before being routable."))
+
+  (class :playwright-op-aiueos/XrpcEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
+    (:primary-key :playwright-op-aiueos/entityId)
+    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/namespace :playwright-op-aiueos/method :playwright-op-aiueos/endpointPath :playwright-op-aiueos/isProxyEnabled :playwright-op-aiueos/registeredAt])
+    (:invariant "isHealthy(DaemonService) == true")
+    (:meaning "Prevents routing to a DaemonService that is not healthy."))
+
+  (class :playwright-op-aiueos/DaemonService
+    (:extends [:kotoba/Resource])
+    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
+    (:primary-key :playwright-op-aiueos/entityId)
+    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/servicePort :playwright-op-aiueos/maxConcurrency :playwright-op-aiueos/isHealthy :playwright-op-aiueos/startedAt :playwright-op-aiueos/avgLatencyMs])
+    (:invariant "fromVersion(MigrationRecord) < toVersion(MigrationRecord) && isCompleted(MigrationRecord) == false")
+    (:meaning "Enforces that migrations are applied in version order."))
+
+  (class :playwright-op-aiueos/AppViewModule
+    (:extends [:kotoba/Resource])
+    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
+    (:primary-key :playwright-op-aiueos/entityId)
+    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/moduleName :playwright-op-aiueos/buildTool :playwright-op-aiueos/entryPoint :playwright-op-aiueos/isTestCovered :playwright-op-aiueos/lastBuiltAt])
+    (:invariant "isTestCovered(AppViewModule) == true")
+    (:meaning "Requires that AppViewModules with test files have passing op_parity tests."))
+
+  (class :playwright-op-aiueos/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
+    (:primary-key :playwright-op-aiueos/entityId)
+    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/migrationName :playwright-op-aiueos/fromVersion :playwright-op-aiueos/toVersion :playwright-op-aiueos/isCompleted :playwright-op-aiueos/appliedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record tracking schema or data migration steps defined in migration.edn."))
+
+  (relation :playwright-op-aiueos/producesWasmArtifact
+    (:from :playwright-op-aiueos/AutomationOperation)
+    (:to :playwright-op-aiueos/WasmArtifact)
+    (:foreign-key :playwright-op-aiueos/entityId))
+
+  (relation :playwright-op-aiueos/routesToEndpoint
+    (:from :playwright-op-aiueos/DaemonService)
+    (:to :playwright-op-aiueos/XrpcEndpoint)
+    (:foreign-key :playwright-op-aiueos/entityId))
+
+  (relation :playwright-op-aiueos/hostsModule
+    (:from :playwright-op-aiueos/DaemonService)
+    (:to :playwright-op-aiueos/AppViewModule)
+    (:foreign-key :playwright-op-aiueos/entityId))
+
+  (relation :playwright-op-aiueos/migratesOperation
+    (:from :playwright-op-aiueos/MigrationRecord)
+    (:to :playwright-op-aiueos/AutomationOperation)
+    (:foreign-key :playwright-op-aiueos/entityId))
+
+  (relation :playwright-op-aiueos/compilesToArtifact
+    (:from :playwright-op-aiueos/AppViewModule)
+    (:to :playwright-op-aiueos/WasmArtifact)
+    (:foreign-key :playwright-op-aiueos/entityId))
+
+  (action :playwright-op-aiueos/register-xrpc-endpoint
+    (:target :playwright-op-aiueos/XrpcEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new AT Protocol XRPC endpoint for proxying or direct invocation."))
+
+  (action :playwright-op-aiueos/promote-wasm-artifact
+    (:target :playwright-op-aiueos/WasmArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compiled WASM artifact as published and available for consumption."))
+
+  (action :playwright-op-aiueos/restart-daemon-service
+    (:target :playwright-op-aiueos/DaemonService)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a restart of the daemon process and reset health status."))
+
+  (action :playwright-op-aiueos/apply-migration
+    (:target :playwright-op-aiueos/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a migration record as completed and apply schema changes."))
+
+  (action :playwright-op-aiueos/run-automation-operation
+    (:target :playwright-op-aiueos/AutomationOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a browser automation operation and record the execution timestamp."))
+
+)
