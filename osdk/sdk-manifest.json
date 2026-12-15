@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-playwright-v1",
+  "ontologyApiName": "networkAwaiAppPlaywright",
+  "ontologySha256": "05ae62fd2b26654dfdd83c226dd4e6ee580a49fb8dda3c815810e0bb7b1ed1d8",
+  "ontologyMetadataSha256": "dd45d9509b57e2518e7ac14892e442d9c0b22d17ed054fb75f45413c62ee11b3",
+  "sdkTreeSha256": "47f3346ac172d241b788d1aa46a1617f3360939878018c25fbd38813c059e2ba",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "aee25f5c484a88bd115a6f3f36db60681220ea3e26439b66086b65c33a2d3b5e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "1ec12e802e4eb43ad13c1b3516632631ec705aa276f3af1afdcec0da79b66937"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ce8da92c9d96087e8f78c5c29cff2548a1bfa5e5fb67658aa4758c8b647d7d10"
+    },
+    {
+      "path": "sdk/ontology/actions/applyMigration.ts",
+      "sha256": "d86cae6ba89c66e01bc4989d1610c9eb62d60645bcb1baddfee68fc772f48668"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteWasmArtifact.ts",
+      "sha256": "64486a44465da6f97431accbc86f50a0fe4d8e13c59c0d0209cd0ae64aef3fd8"
+    },
+    {
+      "path": "sdk/ontology/actions/registerXrpcEndpoint.ts",
+      "sha256": "628ddc56cabe3d72846f3caa0ac7ddaf365b2a698fb10ff65057cce522c450c9"
+    },
+    {
+      "path": "sdk/ontology/actions/restartDaemonService.ts",
+      "sha256": "6ee489f003adf5ca6609cd5279a6d814b12065bfb6deb732c63f0387d4848536"
+    },
+    {
+      "path": "sdk/ontology/actions/runAutomationOperation.ts",
+      "sha256": "d7c450e8f68b521a4fbc7f36aba8676a548a8617744214e0b610b40e81ce4b3c"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "e57b6d2268ba1f855e4e4b7cce71bb8ebe5d32e31ea06afc93e43420bd8d0307"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "4e986027f1aa8216cf4672ee73ef2ee63eceaf6e2d12ca410300839f28828a0e"
+    },
+    {
+      "path": "sdk/ontology/objects/AppViewModule.ts",
+      "sha256": "2938da422a442b386e419ee80c5c19be7962ca0616f700f4949684d27bd18855"
+    },
+    {
+      "path": "sdk/ontology/objects/AutomationOperation.ts",
+      "sha256": "361e1d8d53a8644ea88ef2553aff01ca09e7d94d73f56c766c1fb7cb3428a464"
+    },
+    {
+      "path": "sdk/ontology/objects/DaemonService.ts",
+      "sha256": "ebc6b10fec1a9aa88b7b4063644cbd7928d614f50a52b882b6f33d6a13382f4d"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "3e1e54e40be9108686e38e11d4f5a012a4d9da76bb6e4d4dc588838480fec99a"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmArtifact.ts",
+      "sha256": "25d9341a19a75218ee3bf2b8f6c07631ef3d23cf5f2eceea35412bde0ae1217b"
+    },
+    {
+      "path": "sdk/ontology/objects/XrpcEndpoint.ts",
+      "sha256": "12263df6a9a7a1c6984897ad1806aa1b03fdb92a301af44ba9a25a5c6f307559"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
