@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteWasmArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactPath: {
-      displayName: 'ArtifactPath';
+    artifactName: {
+      displayName: 'ArtifactName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    compiledAt: {
+      displayName: 'CompiledAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -53,11 +59,29 @@ export namespace promoteWasmArtifact {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    provenanceDigest: {
+      displayName: 'ProvenanceDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicationStatus: {
+      displayName: 'PublicationStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sizeBytes: {
       displayName: 'SizeBytes';
@@ -65,8 +89,8 @@ export namespace promoteWasmArtifact {
       nullable: true;
       type: 'integer';
     };
-    sourceHash: {
-      displayName: 'SourceHash';
+    sourceLanguage: {
+      displayName: 'SourceLanguage';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +110,14 @@ export namespace promoteWasmArtifact {
   };
 
   /**
-   * Mark a compiled WASM artifact as published and available for consumption.
+   * Promotes a compiled WASM artifact from staging to published status, updating provenance and publication records.
    */
   export interface Params {
-    readonly artifactPath: ActionParam.PrimitiveType<'string'>;
+    readonly artifactName: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +129,17 @@ export namespace promoteWasmArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provenanceDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publicationStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly sourceHash: ActionParam.PrimitiveType<'string'>;
+    readonly sourceLanguage: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace promoteWasmArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a compiled WASM artifact as published and available for consumption.
+     * Promotes a compiled WASM artifact from staging to published status, updating provenance and publication records.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteWasmArtifact.Params,
@@ -132,29 +164,33 @@ export namespace promoteWasmArtifact {
 }
 
 /**
- * Mark a compiled WASM artifact as published and available for consumption.
+ * Promotes a compiled WASM artifact from staging to published status, updating provenance and publication records.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactPath
- * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} artifactName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [provenanceDigest]
+ * @param {ActionParam.PrimitiveType<"string">} publicationStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [sizeBytes]
- * @param {ActionParam.PrimitiveType<"string">} sourceHash
+ * @param {ActionParam.PrimitiveType<"string">} sourceLanguage
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteWasmArtifact extends ActionDefinition<promoteWasmArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteWasmArtifact';
-    description: 'Mark a compiled WASM artifact as published and available for consumption.';
+    description: 'Promotes a compiled WASM artifact from staging to published status, updating provenance and publication records.';
     displayName: 'Promote WASM Artifact';
     modifiedEntities: {
       WasmArtifact: {

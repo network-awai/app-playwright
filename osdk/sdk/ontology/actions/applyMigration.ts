@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    affectedEntities: {
+      displayName: 'AffectedEntities';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     appliedAt: {
       displayName: 'AppliedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,22 +53,16 @@ export namespace applyMigration {
       nullable: false;
       type: 'string';
     };
-    fromVersion: {
-      displayName: 'FromVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isCompleted: {
-      displayName: 'IsCompleted';
+    isApplied: {
+      displayName: 'IsApplied';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
     migrationName: {
@@ -65,11 +71,29 @@ export namespace applyMigration {
       nullable: false;
       type: 'string';
     };
-    toVersion: {
-      displayName: 'ToVersion';
+    migrationScript: {
+      displayName: 'MigrationScript';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rollbackAvailable: {
+      displayName: 'RollbackAvailable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,14 @@ export namespace applyMigration {
   };
 
   /**
-   * Mark a migration record as completed and apply schema changes.
+   * Applies a schema or data migration step to the ontology, recording affected entities and timestamp.
    */
   export interface Params {
+    readonly affectedEntities?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly appliedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +127,19 @@ export namespace applyMigration {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fromVersion: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApplied: ActionParam.PrimitiveType<'boolean'>;
 
     readonly migrationName: ActionParam.PrimitiveType<'string'>;
 
-    readonly toVersion: ActionParam.PrimitiveType<'string'>;
+    readonly migrationScript: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rollbackAvailable?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace applyMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a migration record as completed and apply schema changes.
+     * Applies a schema or data migration step to the ontology, recording affected entities and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyMigration.Params,
@@ -132,29 +164,33 @@ export namespace applyMigration {
 }
 
 /**
- * Mark a migration record as completed and apply schema changes.
+ * Applies a schema or data migration step to the ontology, recording affected entities and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [affectedEntities]
  * @param {ActionParam.PrimitiveType<"timestamp">} [appliedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fromVersion
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompleted]
+ * @param {ActionParam.PrimitiveType<"boolean">} isApplied
  * @param {ActionParam.PrimitiveType<"string">} migrationName
- * @param {ActionParam.PrimitiveType<"string">} toVersion
+ * @param {ActionParam.PrimitiveType<"string">} migrationScript
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [rollbackAvailable]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyMigration extends ActionDefinition<applyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyMigration';
-    description: 'Mark a migration record as completed and apply schema changes.';
+    description: 'Applies a schema or data migration step to the ontology, recording affected entities and timestamp.';
     displayName: 'Apply Migration';
     modifiedEntities: {
       MigrationRecord: {

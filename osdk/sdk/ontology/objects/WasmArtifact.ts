@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AutomationOperation } from './AutomationOperation.js';
 import type { AppViewModule } from './AppViewModule.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,48 @@ import type {
 
 export namespace WasmArtifact {
   export type PropertyKeys =
-    | 'artifactPath'
-    | 'buildTimestamp'
+    | 'artifactName'
+    | 'canonicalTargetId'
+    | 'compiledAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'provenanceDigest'
+    | 'publicationStatus'
+    | 'repositoryAnchorId'
     | 'sizeBytes'
-    | 'sourceHash'
+    | 'sourceLanguage'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly compiledArtifacts: $SingleLinkAccessor<AppViewModule>;
-    readonly producedArtifacts: $SingleLinkAccessor<AutomationOperation>;
+    readonly appViewModule: AppViewModule.ObjectSet;
+    readonly migrationRecord: MigrationRecord.ObjectSet;
+    readonly operations: $SingleLinkAccessor<AutomationOperation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactPath'
+     *   display name: 'ArtifactName'
      */
-    readonly artifactPath: $PropType['string'] | undefined;
+    readonly artifactName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledAt'
+     */
+    readonly compiledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +94,27 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvenanceDigest'
+     */
+    readonly provenanceDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicationStatus'
+     */
+    readonly publicationStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +124,9 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'SourceHash'
+     *   display name: 'SourceLanguage'
      */
-    readonly sourceHash: $PropType['string'] | undefined;
+    readonly sourceLanguage: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +169,7 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     strictProps: WasmArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmArtifact';
-    description: 'A compiled WebAssembly binary produced from ClojureScript source, with provenance and publication metadata.';
+    description: 'A compiled WebAssembly module produced from ClojureScript source, tracked through publication and provenance.';
     displayName: 'WASM Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +178,15 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      compiledArtifacts: $ObjectMetadata.Link<AppViewModule, false>;
-      producedArtifacts: $ObjectMetadata.Link<AutomationOperation, false>;
+      appViewModule: $ObjectMetadata.Link<AppViewModule, true>;
+      migrationRecord: $ObjectMetadata.Link<MigrationRecord, true>;
+      operations: $ObjectMetadata.Link<AutomationOperation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +195,21 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactPath'
+       *   display name: 'ArtifactName'
        */
-      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledAt'
+       */
+      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +243,27 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvenanceDigest'
+       */
+      provenanceDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicationStatus'
+       */
+      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +273,9 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceHash'
+       *   display name: 'SourceLanguage'
        */
-      sourceHash: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceLanguage: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

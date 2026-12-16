@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace restartDaemonService {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    avgLatencyMs: {
-      displayName: 'AvgLatencyMs';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cpuUtilization: {
+      displayName: 'CpuUtilization';
       multiplicity: false;
       nullable: true;
       type: 'double';
@@ -53,29 +59,47 @@ export namespace restartDaemonService {
       nullable: false;
       type: 'boolean';
     };
-    maxConcurrency: {
-      displayName: 'MaxConcurrency';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    servicePort: {
-      displayName: 'ServicePort';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    startedAt: {
-      displayName: 'StartedAt';
+    lastRestartedAt: {
+      displayName: 'LastRestartedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    port: {
+      displayName: 'Port';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    serviceName: {
+      displayName: 'ServiceName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    uptimeSeconds: {
+      displayName: 'UptimeSeconds';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -86,10 +110,12 @@ export namespace restartDaemonService {
   };
 
   /**
-   * Trigger a restart of the daemon process and reset health status.
+   * Restarts a daemon service instance, resetting uptime counters and re-establishing XRPC connections.
    */
   export interface Params {
-    readonly avgLatencyMs?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cpuUtilization?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,13 +129,19 @@ export namespace restartDaemonService {
 
     readonly isHealthy: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly maxConcurrency: ActionParam.PrimitiveType<'integer'>;
+    readonly lastRestartedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly servicePort: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly port: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly serviceName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly uptimeSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +149,7 @@ export namespace restartDaemonService {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a restart of the daemon process and reset health status.
+     * Restarts a daemon service instance, resetting uptime counters and re-establishing XRPC connections.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: restartDaemonService.Params,
@@ -132,29 +164,33 @@ export namespace restartDaemonService {
 }
 
 /**
- * Trigger a restart of the daemon process and reset health status.
+ * Restarts a daemon service instance, resetting uptime counters and re-establishing XRPC connections.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [avgLatencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [cpuUtilization]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isHealthy
- * @param {ActionParam.PrimitiveType<"integer">} maxConcurrency
- * @param {ActionParam.PrimitiveType<"integer">} servicePort
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRestartedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} port
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} serviceName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [uptimeSeconds]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface restartDaemonService extends ActionDefinition<restartDaemonService.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'restartDaemonService';
-    description: 'Trigger a restart of the daemon process and reset health status.';
+    description: 'Restarts a daemon service instance, resetting uptime counters and re-establishing XRPC connections.';
     displayName: 'Restart Daemon Service';
     modifiedEntities: {
       DaemonService: {

@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runAutomationOperation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +53,11 @@ export namespace runAutomationOperation {
       nullable: false;
       type: 'string';
     };
-    isIdempotent: {
-      displayName: 'IsIdempotent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    lastExecutedAt: {
-      displayName: 'LastExecutedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     operationName: {
       displayName: 'OperationName';
@@ -59,17 +65,29 @@ export namespace runAutomationOperation {
       nullable: false;
       type: 'string';
     };
-    selector: {
-      displayName: 'Selector';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    timeoutMs: {
-      displayName: 'TimeoutMs';
+    retryCount: {
+      displayName: 'RetryCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    successRate: {
+      displayName: 'SuccessRate';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,13 @@ export namespace runAutomationOperation {
   };
 
   /**
-   * Execute a browser automation operation and record the execution timestamp.
+   * Initiates a new Playwright automation run with specified execution mode and validation digest, enforcing egress policy.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +121,17 @@ export namespace runAutomationOperation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isIdempotent?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lastExecutedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly operationName: ActionParam.PrimitiveType<'string'>;
 
-    readonly selector: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly timeoutMs: ActionParam.PrimitiveType<'integer'>;
+    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly successRate?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace runAutomationOperation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a browser automation operation and record the execution timestamp.
+     * Initiates a new Playwright automation run with specified execution mode and validation digest, enforcing egress policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runAutomationOperation.Params,
@@ -132,29 +156,32 @@ export namespace runAutomationOperation {
 }
 
 /**
- * Execute a browser automation operation and record the execution timestamp.
+ * Initiates a new Playwright automation run with specified execution mode and validation digest, enforcing egress policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isIdempotent]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastExecutedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} operationName
- * @param {ActionParam.PrimitiveType<"string">} selector
- * @param {ActionParam.PrimitiveType<"integer">} timeoutMs
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"double">} [successRate]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runAutomationOperation extends ActionDefinition<runAutomationOperation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runAutomationOperation';
-    description: 'Execute a browser automation operation and record the execution timestamp.';
+    description: 'Initiates a new Playwright automation run with specified execution mode and validation digest, enforcing egress policy.';
     displayName: 'Run Automation Operation';
     modifiedEntities: {
       AutomationOperation: {

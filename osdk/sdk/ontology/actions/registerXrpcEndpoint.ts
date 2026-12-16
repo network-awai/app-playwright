@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerXrpcEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,8 +29,14 @@ export namespace registerXrpcEndpoint {
       nullable: false;
       type: 'boolean';
     };
-    endpointPath: {
-      displayName: 'EndpointPath';
+    endpointName: {
+      displayName: 'EndpointName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    endpointUrl: {
+      displayName: 'EndpointUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +46,12 @@ export namespace registerXrpcEndpoint {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    errorRate: {
+      displayName: 'ErrorRate';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,22 +65,16 @@ export namespace registerXrpcEndpoint {
       nullable: false;
       type: 'string';
     };
-    isProxyEnabled: {
-      displayName: 'IsProxyEnabled';
+    isRegistered: {
+      displayName: 'IsRegistered';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    method: {
-      displayName: 'Method';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    namespace: {
-      displayName: 'Namespace';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     registeredAt: {
@@ -70,6 +82,18 @@ export namespace registerXrpcEndpoint {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    responseLatencyMs: {
+      displayName: 'ResponseLatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +110,36 @@ export namespace registerXrpcEndpoint {
   };
 
   /**
-   * Register a new AT Protocol XRPC endpoint for proxying or direct invocation.
+   * Registers a new AT Protocol XRPC endpoint in the ontology for use by daemon services.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointPath: ActionParam.PrimitiveType<'string'>;
+    readonly endpointName: ActionParam.PrimitiveType<'string'>;
+
+    readonly endpointUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly errorRate?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isProxyEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRegistered: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly method: ActionParam.PrimitiveType<'string'>;
-
-    readonly namespace: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly responseLatencyMs?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace registerXrpcEndpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new AT Protocol XRPC endpoint for proxying or direct invocation.
+     * Registers a new AT Protocol XRPC endpoint in the ontology for use by daemon services.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerXrpcEndpoint.Params,
@@ -132,29 +164,33 @@ export namespace registerXrpcEndpoint {
 }
 
 /**
- * Register a new AT Protocol XRPC endpoint for proxying or direct invocation.
+ * Registers a new AT Protocol XRPC endpoint in the ontology for use by daemon services.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointPath
+ * @param {ActionParam.PrimitiveType<"string">} endpointName
+ * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"double">} [errorRate]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isProxyEnabled]
- * @param {ActionParam.PrimitiveType<"string">} method
- * @param {ActionParam.PrimitiveType<"string">} namespace
+ * @param {ActionParam.PrimitiveType<"boolean">} isRegistered
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [responseLatencyMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerXrpcEndpoint extends ActionDefinition<registerXrpcEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerXrpcEndpoint';
-    description: 'Register a new AT Protocol XRPC endpoint for proxying or direct invocation.';
+    description: 'Registers a new AT Protocol XRPC endpoint in the ontology for use by daemon services.';
     displayName: 'Register XRPC Endpoint';
     modifiedEntities: {
       XrpcEndpoint: {

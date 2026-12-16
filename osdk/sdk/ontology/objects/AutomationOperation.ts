@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DaemonService } from './DaemonService.js';
 import type { WasmArtifact } from './WasmArtifact.js';
-import type { MigrationRecord } from './MigrationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,42 @@ import type {
 
 export namespace AutomationOperation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isIdempotent'
-    | 'lastExecutedAt'
+    | 'ontologyVerificationState'
     | 'operationName'
-    | 'selector'
-    | 'timeoutMs'
+    | 'repositoryAnchorId'
+    | 'retryCount'
+    | 'startedAt'
+    | 'successRate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migratedOperations: $SingleLinkAccessor<MigrationRecord>;
-    readonly producingOperations: WasmArtifact.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly daemonService: DaemonService.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly wasmArtifact: WasmArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +89,9 @@ export namespace AutomationOperation {
     /**
      *   property status: active
      *
-     *   display name: 'IsIdempotent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isIdempotent: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastExecutedAt'
-     */
-    readonly lastExecutedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +101,27 @@ export namespace AutomationOperation {
     /**
      *   property status: active
      *
-     *   display name: 'Selector'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly selector: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TimeoutMs'
+     *   display name: 'RetryCount'
      */
-    readonly timeoutMs: $PropType['integer'] | undefined;
+    readonly retryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuccessRate'
+     */
+    readonly successRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface AutomationOperation extends $ObjectTypeDefinition {
     strictProps: AutomationOperation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AutomationOperation';
-    description: 'A discrete browser-automation operation defined in the aiueos/playwright-op.edn spec and compiled to WASM.';
+    description: 'A governed browser automation run orchestrated via Playwright, tracking execution mode, validation digest, and outcome.';
     displayName: 'Automation Operation';
     icon: {
       type: 'blueprint';
@@ -148,19 +173,33 @@ export interface AutomationOperation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratedOperations: $ObjectMetadata.Link<MigrationRecord, false>;
-      producingOperations: $ObjectMetadata.Link<WasmArtifact, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      daemonService: $ObjectMetadata.Link<DaemonService, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      wasmArtifact: $ObjectMetadata.Link<WasmArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,15 +233,9 @@ export interface AutomationOperation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsIdempotent'
+       *   display name: 'OntologyVerificationState'
        */
-      isIdempotent: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastExecutedAt'
-       */
-      lastExecutedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +245,27 @@ export interface AutomationOperation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Selector'
+       *   display name: 'RepositoryAnchorId'
        */
-      selector: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TimeoutMs'
+       *   display name: 'RetryCount'
        */
-      timeoutMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuccessRate'
+       */
+      successRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
