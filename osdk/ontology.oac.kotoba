@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.playwrightopaiueos.ontology
+(ontology network.awai.networkawaiplaywrightautomation.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-playwright")
-  (:iri-base "https://itonami.cloud/ns/playwright-op-aiueos#")
+  (:iri-base "https://itonami.cloud/ns/network-awai-playwright-automation#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :playwright-op-aiueos/AutomationOperation
+  (class :network-awai-playwright-automation/AutomationOperation
     (:extends [:kotoba/Resource])
-    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
-    (:primary-key :playwright-op-aiueos/entityId)
-    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/operationName :playwright-op-aiueos/selector :playwright-op-aiueos/timeoutMs :playwright-op-aiueos/isIdempotent :playwright-op-aiueos/lastExecutedAt])
-    (:invariant "isPublished(WasmArtifact) == true")
-    (:meaning "Guards that an AutomationOperation cannot be executed while its producing WasmArtifact is unpublished."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-playwright-automation/entityId)
+    (:required [:network-awai-playwright-automation/entityId :network-awai-playwright-automation/operationName :network-awai-playwright-automation/startedAt :network-awai-playwright-automation/completedAt :network-awai-playwright-automation/retryCount :network-awai-playwright-automation/successRate])
+    (:invariant "An AutomationOperation must have a validationDigest before transitioning to VALIDATE_AND_EXECUTE mode; egressPermitted must be true for any")
+    (:meaning "governance"))
 
-  (class :playwright-op-aiueos/WasmArtifact
+  (class :network-awai-playwright-automation/WasmArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
-    (:primary-key :playwright-op-aiueos/entityId)
-    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/artifactPath :playwright-op-aiueos/sourceHash :playwright-op-aiueos/buildTimestamp :playwright-op-aiueos/isPublished :playwright-op-aiueos/sizeBytes])
-    (:invariant "namespace != '' && method in {'GET','POST','PUT','DELETE'}")
-    (:meaning "Ensures every XRPCEndpoint has a valid namespace and method before being routable."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-playwright-automation/entityId)
+    (:required [:network-awai-playwright-automation/entityId :network-awai-playwright-automation/artifactName :network-awai-playwright-automation/sourceLanguage :network-awai-playwright-automation/publicationStatus :network-awai-playwright-automation/provenanceDigest :network-awai-playwright-automation/compiledAt :network-awai-playwright-automation/sizeBytes])
+    (:invariant "A WasmArtifact must carry a provenanceDigest that matches its source compilation record; isPublished must remain false until the artifact pa")
+    (:meaning "traceability"))
 
-  (class :playwright-op-aiueos/XrpcEndpoint
+  (class :network-awai-playwright-automation/DaemonService
     (:extends [:kotoba/Resource])
-    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
-    (:primary-key :playwright-op-aiueos/entityId)
-    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/namespace :playwright-op-aiueos/method :playwright-op-aiueos/endpointPath :playwright-op-aiueos/isProxyEnabled :playwright-op-aiueos/registeredAt])
-    (:invariant "isHealthy(DaemonService) == true")
-    (:meaning "Prevents routing to a DaemonService that is not healthy."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-playwright-automation/entityId)
+    (:required [:network-awai-playwright-automation/entityId :network-awai-playwright-automation/serviceName :network-awai-playwright-automation/port :network-awai-playwright-automation/isHealthy :network-awai-playwright-automation/uptimeSeconds :network-awai-playwright-automation/lastRestartedAt :network-awai-playwright-automation/cpuUtilization])
+    (:invariant "A DaemonService with isHealthy=false must not receive new AutomationOperation assignments; restart-daemon-service must reset uptimeSeconds t")
+    (:meaning "operational"))
 
-  (class :playwright-op-aiueos/DaemonService
+  (class :network-awai-playwright-automation/XrpcEndpoint
     (:extends [:kotoba/Resource])
-    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
-    (:primary-key :playwright-op-aiueos/entityId)
-    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/servicePort :playwright-op-aiueos/maxConcurrency :playwright-op-aiueos/isHealthy :playwright-op-aiueos/startedAt :playwright-op-aiueos/avgLatencyMs])
-    (:invariant "fromVersion(MigrationRecord) < toVersion(MigrationRecord) && isCompleted(MigrationRecord) == false")
-    (:meaning "Enforces that migrations are applied in version order."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-playwright-automation/entityId)
+    (:required [:network-awai-playwright-automation/entityId :network-awai-playwright-automation/endpointName :network-awai-playwright-automation/endpointUrl :network-awai-playwright-automation/isRegistered :network-awai-playwright-automation/registeredAt :network-awai-playwright-automation/responseLatencyMs :network-awai-playwright-automation/errorRate])
+    (:invariant "An XrpcEndpoint must have isRegistered=true before any DaemonService can link to it via callsXrpcEndpoint; errorRate must remain below 0.05")
+    (:meaning "admission"))
 
-  (class :playwright-op-aiueos/AppViewModule
+  (class :network-awai-playwright-automation/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
-    (:primary-key :playwright-op-aiueos/entityId)
-    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/moduleName :playwright-op-aiueos/buildTool :playwright-op-aiueos/entryPoint :playwright-op-aiueos/isTestCovered :playwright-op-aiueos/lastBuiltAt])
-    (:invariant "isTestCovered(AppViewModule) == true")
-    (:meaning "Requires that AppViewModules with test files have passing op_parity tests."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-playwright-automation/entityId)
+    (:required [:network-awai-playwright-automation/entityId :network-awai-playwright-automation/migrationName :network-awai-playwright-automation/migrationScript :network-awai-playwright-automation/isApplied :network-awai-playwright-automation/appliedAt :network-awai-playwright-automation/affectedEntities :network-awai-playwright-automation/rollbackAvailable])
+    (:invariant "A MigrationRecord with isApplied=true must have a non-null appliedAt timestamp; rollbackAvailable must be true if affectedEntities exceeds z")
+    (:meaning "lifecycle"))
 
-  (class :playwright-op-aiueos/MigrationRecord
+  (class :network-awai-playwright-automation/AppViewModule
     (:extends [:kotoba/Resource])
-    (:implements [:playwright-op-aiueos/DomainGovernedArtifact])
-    (:primary-key :playwright-op-aiueos/entityId)
-    (:required [:playwright-op-aiueos/entityId :playwright-op-aiueos/migrationName :playwright-op-aiueos/fromVersion :playwright-op-aiueos/toVersion :playwright-op-aiueos/isCompleted :playwright-op-aiueos/appliedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-playwright-automation/entityId)
+    (:required [:network-awai-playwright-automation/entityId :network-awai-playwright-automation/moduleName :network-awai-playwright-automation/buildTool :network-awai-playwright-automation/entryPoint :network-awai-playwright-automation/deployedAt :network-awai-playwright-automation/isDeployed :network-awai-playwright-automation/bundleSizeKb])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record tracking schema or data migration steps defined in migration.edn."))
+    (:meaning "A front-end application module rendered via ClojureScript and served through Cloudflare Workers, providing the browser UI for automation operations."))
 
-  (relation :playwright-op-aiueos/producesWasmArtifact
-    (:from :playwright-op-aiueos/AutomationOperation)
-    (:to :playwright-op-aiueos/WasmArtifact)
-    (:foreign-key :playwright-op-aiueos/entityId))
+  (relation :network-awai-playwright-automation/executedByDaemon
+    (:from :network-awai-playwright-automation/AutomationOperation)
+    (:to :network-awai-playwright-automation/DaemonService)
+    (:foreign-key :network-awai-playwright-automation/entityId))
 
-  (relation :playwright-op-aiueos/routesToEndpoint
-    (:from :playwright-op-aiueos/DaemonService)
-    (:to :playwright-op-aiueos/XrpcEndpoint)
-    (:foreign-key :playwright-op-aiueos/entityId))
+  (relation :network-awai-playwright-automation/usesWasmArtifact
+    (:from :network-awai-playwright-automation/AutomationOperation)
+    (:to :network-awai-playwright-automation/WasmArtifact)
+    (:foreign-key :network-awai-playwright-automation/entityId))
 
-  (relation :playwright-op-aiueos/hostsModule
-    (:from :playwright-op-aiueos/DaemonService)
-    (:to :playwright-op-aiueos/AppViewModule)
-    (:foreign-key :playwright-op-aiueos/entityId))
+  (relation :network-awai-playwright-automation/callsXrpcEndpoint
+    (:from :network-awai-playwright-automation/DaemonService)
+    (:to :network-awai-playwright-automation/XrpcEndpoint)
+    (:foreign-key :network-awai-playwright-automation/entityId))
 
-  (relation :playwright-op-aiueos/migratesOperation
-    (:from :playwright-op-aiueos/MigrationRecord)
-    (:to :playwright-op-aiueos/AutomationOperation)
-    (:foreign-key :playwright-op-aiueos/entityId))
+  (relation :network-awai-playwright-automation/servedByAppView
+    (:from :network-awai-playwright-automation/WasmArtifact)
+    (:to :network-awai-playwright-automation/AppViewModule)
+    (:foreign-key :network-awai-playwright-automation/entityId))
 
-  (relation :playwright-op-aiueos/compilesToArtifact
-    (:from :playwright-op-aiueos/AppViewModule)
-    (:to :playwright-op-aiueos/WasmArtifact)
-    (:foreign-key :playwright-op-aiueos/entityId))
+  (relation :network-awai-playwright-automation/migratedByRecord
+    (:from :network-awai-playwright-automation/WasmArtifact)
+    (:to :network-awai-playwright-automation/MigrationRecord)
+    (:foreign-key :network-awai-playwright-automation/entityId))
 
-  (action :playwright-op-aiueos/register-xrpc-endpoint
-    (:target :playwright-op-aiueos/XrpcEndpoint)
+  (cross-relation :network-awai-playwright-automation/networkAwaiPlaywrightAutomationToRepositoryAnchor
+    (:from :network-awai-playwright-automation/AutomationOperation)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :network-awai-playwright-automation/repositoryAnchorId))
+
+  (cross-relation :network-awai-playwright-automation/networkAwaiPlaywrightAutomationToCanonicalParent
+    (:from :network-awai-playwright-automation/AutomationOperation)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :network-awai-playwright-automation/canonicalTargetId))
+
+  (action :network-awai-playwright-automation/run-automation-operation
+    (:target :network-awai-playwright-automation/AutomationOperation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new AT Protocol XRPC endpoint for proxying or direct invocation."))
+    (:meaning "Initiates a new Playwright automation run with specified execution mode and validation digest, enforcing egress policy."))
 
-  (action :playwright-op-aiueos/promote-wasm-artifact
-    (:target :playwright-op-aiueos/WasmArtifact)
+  (action :network-awai-playwright-automation/promote-wasm-artifact
+    (:target :network-awai-playwright-automation/WasmArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a compiled WASM artifact as published and available for consumption."))
+    (:meaning "Promotes a compiled WASM artifact from staging to published status, updating provenance and publication records."))
 
-  (action :playwright-op-aiueos/restart-daemon-service
-    (:target :playwright-op-aiueos/DaemonService)
+  (action :network-awai-playwright-automation/register-xrpc-endpoint
+    (:target :network-awai-playwright-automation/XrpcEndpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a restart of the daemon process and reset health status."))
+    (:meaning "Registers a new AT Protocol XRPC endpoint in the ontology for use by daemon services."))
 
-  (action :playwright-op-aiueos/apply-migration
-    (:target :playwright-op-aiueos/MigrationRecord)
+  (action :network-awai-playwright-automation/restart-daemon-service
+    (:target :network-awai-playwright-automation/DaemonService)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a migration record as completed and apply schema changes."))
+    (:meaning "Restarts a daemon service instance, resetting uptime counters and re-establishing XRPC connections."))
 
-  (action :playwright-op-aiueos/run-automation-operation
-    (:target :playwright-op-aiueos/AutomationOperation)
+  (action :network-awai-playwright-automation/apply-migration
+    (:target :network-awai-playwright-automation/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute a browser automation operation and record the execution timestamp."))
+    (:meaning "Applies a schema or data migration step to the ontology, recording affected entities and timestamp."))
 
 )

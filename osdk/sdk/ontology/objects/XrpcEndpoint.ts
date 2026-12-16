@@ -17,24 +17,34 @@ import type {
 
 export namespace XrpcEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointPath'
+    | 'endpointName'
+    | 'endpointUrl'
     | 'entityId'
+    | 'errorRate'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProxyEnabled'
-    | 'method'
-    | 'namespace'
+    | 'isRegistered'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'responseLatencyMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly routedEndpoints: $SingleLinkAccessor<DaemonService>;
+    readonly daemonServices: $SingleLinkAccessor<DaemonService>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +60,27 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointPath'
+     *   display name: 'EndpointName'
      */
-    readonly endpointPath: $PropType['string'] | undefined;
+    readonly endpointName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EndpointUrl'
+     */
+    readonly endpointUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ErrorRate'
+     */
+    readonly errorRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +96,33 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsProxyEnabled'
+     *   display name: 'IsRegistered'
      */
-    readonly isProxyEnabled: $PropType['boolean'] | undefined;
+    readonly isRegistered: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Method'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly method: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Namespace'
-     */
-    readonly namespace: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseLatencyMs'
+     */
+    readonly responseLatencyMs: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     strictProps: XrpcEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcEndpoint';
-    description: 'An AT Protocol XRPC endpoint registered for proxying or direct invocation by the dapp.';
+    description: 'A registered AT Protocol XRPC endpoint used by the automation pipeline for data retrieval and mutation.';
     displayName: 'XRPC Endpoint';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      routedEndpoints: $ObjectMetadata.Link<DaemonService, false>;
+      daemonServices: $ObjectMetadata.Link<DaemonService, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +207,27 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointPath'
+       *   display name: 'EndpointName'
        */
-      endpointPath: $PropertyDef<'string', 'nullable', 'single'>;
+      endpointName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EndpointUrl'
+       */
+      endpointUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ErrorRate'
+       */
+      errorRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +243,33 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProxyEnabled'
+       *   display name: 'IsRegistered'
        */
-      isProxyEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Method'
+       *   display name: 'OntologyVerificationState'
        */
-      method: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Namespace'
-       */
-      namespace: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseLatencyMs'
+       */
+      responseLatencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

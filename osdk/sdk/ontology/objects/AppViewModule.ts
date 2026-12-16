@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DaemonService } from './DaemonService.js';
 import type { WasmArtifact } from './WasmArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,21 +18,24 @@ import type {
 export namespace AppViewModule {
   export type PropertyKeys =
     | 'buildTool'
+    | 'bundleSizeKb'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'entryPoint'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isTestCovered'
-    | 'lastBuiltAt'
+    | 'isDeployed'
     | 'moduleName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly compilingModules: WasmArtifact.ObjectSet;
-    readonly hostedModules: $SingleLinkAccessor<DaemonService>;
+    readonly wasmArtifacts: $SingleLinkAccessor<WasmArtifact>;
   }
 
   export interface Props {
@@ -46,9 +48,27 @@ export namespace AppViewModule {
     /**
      *   property status: active
      *
+     *   display name: 'BundleSizeKb'
+     */
+    readonly bundleSizeKb: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +102,27 @@ export namespace AppViewModule {
     /**
      *   property status: active
      *
-     *   display name: 'IsTestCovered'
+     *   display name: 'IsDeployed'
      */
-    readonly isTestCovered: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastBuiltAt'
-     */
-    readonly lastBuiltAt: $PropType['timestamp'] | undefined;
+    readonly isDeployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ModuleName'
      */
     readonly moduleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +165,7 @@ export interface AppViewModule extends $ObjectTypeDefinition {
     strictProps: AppViewModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppViewModule';
-    description: 'A front-end application module (ClojureScript or TypeScript) rendered in the browser via shadow-cljs or Vite.';
+    description: 'A front-end application module rendered via ClojureScript and served through Cloudflare Workers, providing the browser UI for automation operations.';
     displayName: 'App View Module';
     icon: {
       type: 'blueprint';
@@ -148,14 +174,13 @@ export interface AppViewModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      compilingModules: $ObjectMetadata.Link<WasmArtifact, true>;
-      hostedModules: $ObjectMetadata.Link<DaemonService, false>;
+      wasmArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +195,27 @@ export interface AppViewModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BundleSizeKb'
+       */
+      bundleSizeKb: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +249,27 @@ export interface AppViewModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTestCovered'
+       *   display name: 'IsDeployed'
        */
-      isTestCovered: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastBuiltAt'
-       */
-      lastBuiltAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ModuleName'
        */
       moduleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

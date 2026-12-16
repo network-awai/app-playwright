@@ -14,7 +14,9 @@ export {
   AppViewModule,
   AutomationOperation,
   DaemonService,
+  RepositoryAnchor,
   MigrationRecord,
+  SekaiShushuDomain,
   WasmArtifact,
   XrpcEndpoint,
 } from './ontology/objects.js';

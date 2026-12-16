@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-playwright under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objAutomationOperation = defineObject({
   apiName: "AutomationOperation",
   displayName: "Automation Operation",
   pluralDisplayName: "Automation Operations",
-  description: "A discrete browser-automation operation defined in the aiueos/playwright-op.edn spec and compiled to WASM.",
+  description: "A governed browser automation run orchestrated via Playwright, tracking execution mode, validation digest, and outcome.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     operationName: str(),
-    selector: str(),
-    timeoutMs: int(),
-    isIdempotent: bool(),
-    lastExecutedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    retryCount: int(),
+    successRate: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,45 +155,25 @@ export const objWasmArtifact = defineObject({
   apiName: "WasmArtifact",
   displayName: "WASM Artifact",
   pluralDisplayName: "WASM Artifacts",
-  description: "A compiled WebAssembly binary produced from ClojureScript source, with provenance and publication metadata.",
+  description: "A compiled WebAssembly module produced from ClojureScript source, tracked through publication and provenance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactPath: str(),
-    sourceHash: str(),
-    buildTimestamp: ts(),
-    isPublished: bool(),
+    artifactName: str(),
+    sourceLanguage: str(),
+    publicationStatus: str(),
+    provenanceDigest: str(),
+    compiledAt: ts(),
     sizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objXrpcEndpoint = defineObject({
-  apiName: "XrpcEndpoint",
-  displayName: "XRPC Endpoint",
-  pluralDisplayName: "XRPC Endpoints",
-  description: "An AT Protocol XRPC endpoint registered for proxying or direct invocation by the dapp.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    namespace: str(),
-    method: str(),
-    endpointPath: str(),
-    isProxyEnabled: bool(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,45 +183,53 @@ export const objDaemonService = defineObject({
   apiName: "DaemonService",
   displayName: "Daemon Service",
   pluralDisplayName: "Daemon Services",
-  description: "A long-running Node.js daemon process that orchestrates operations, value references, and XRPC calls.",
+  description: "A long-running TypeScript daemon process that mediates XRPC calls and value-ref operations for the automation platform.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    servicePort: int(),
-    maxConcurrency: int(),
+    serviceName: str(),
+    port: int(),
     isHealthy: bool(),
-    startedAt: ts(),
-    avgLatencyMs: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    uptimeSeconds: int(),
+    lastRestartedAt: ts(),
+    cpuUtilization: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAppViewModule = defineObject({
-  apiName: "AppViewModule",
-  displayName: "App View Module",
-  pluralDisplayName: "App View Modules",
-  description: "A front-end application module (ClojureScript or TypeScript) rendered in the browser via shadow-cljs or Vite.",
+export const objXrpcEndpoint = defineObject({
+  apiName: "XrpcEndpoint",
+  displayName: "XRPC Endpoint",
+  pluralDisplayName: "XRPC Endpoints",
+  description: "A registered AT Protocol XRPC endpoint used by the automation pipeline for data retrieval and mutation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    moduleName: str(),
-    buildTool: str(),
-    entryPoint: str(),
-    isTestCovered: bool(),
-    lastBuiltAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    endpointName: str(),
+    endpointUrl: str(),
+    isRegistered: bool(),
+    registeredAt: ts(),
+    responseLatencyMs: int(),
+    errorRate: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,152 +239,230 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record tracking schema or data migration steps defined in migration.edn.",
+  description: "A record tracking schema or data migration steps applied to the ontology during platform evolution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     migrationName: str(),
-    fromVersion: str(),
-    toVersion: str(),
-    isCompleted: bool(),
+    migrationScript: str(),
+    isApplied: bool(),
     appliedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    affectedEntities: int(),
+    rollbackAvailable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducesWasmArtifact = defineLink({
-  apiName: "producesWasmArtifact",
+export const objAppViewModule = defineObject({
+  apiName: "AppViewModule",
+  displayName: "App View Module",
+  pluralDisplayName: "App View Modules",
+  description: "A front-end application module rendered via ClojureScript and served through Cloudflare Workers, providing the browser UI for automation operations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    moduleName: str(),
+    buildTool: str(),
+    entryPoint: str(),
+    deployedAt: ts(),
+    isDeployed: bool(),
+    bundleSizeKb: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkExecutedByDaemon = defineLink({
+  apiName: "executedByDaemon",
   one: {
     object: objAutomationOperation,
     metadata: {
-      apiName: "producingOperations",
-      displayName: "producingOperations",
-      pluralDisplayName: "producingOperations",
+      apiName: "daemonService",
+      displayName: "daemonService",
+      pluralDisplayName: "daemonService",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWasmArtifact,
+    object: objDaemonService,
     metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
+      apiName: "operations",
+      displayName: "operations",
+      pluralDisplayName: "operations",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRoutesToEndpoint = defineLink({
-  apiName: "routesToEndpoint",
+export const linkUsesWasmArtifact = defineLink({
+  apiName: "usesWasmArtifact",
+  one: {
+    object: objAutomationOperation,
+    metadata: {
+      apiName: "wasmArtifact",
+      displayName: "wasmArtifact",
+      pluralDisplayName: "wasmArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "operations",
+      displayName: "operations",
+      pluralDisplayName: "operations",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCallsXrpcEndpoint = defineLink({
+  apiName: "callsXrpcEndpoint",
   one: {
     object: objDaemonService,
     metadata: {
-      apiName: "routingServices",
-      displayName: "routingServices",
-      pluralDisplayName: "routingServices",
+      apiName: "xrpcEndpoint",
+      displayName: "xrpcEndpoint",
+      pluralDisplayName: "xrpcEndpoint",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objXrpcEndpoint,
     metadata: {
-      apiName: "routedEndpoints",
-      displayName: "routedEndpoints",
-      pluralDisplayName: "routedEndpoints",
+      apiName: "daemonServices",
+      displayName: "daemonServices",
+      pluralDisplayName: "daemonServices",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHostsModule = defineLink({
-  apiName: "hostsModule",
+export const linkServedByAppView = defineLink({
+  apiName: "servedByAppView",
   one: {
-    object: objDaemonService,
+    object: objWasmArtifact,
     metadata: {
-      apiName: "hostingServices",
-      displayName: "hostingServices",
-      pluralDisplayName: "hostingServices",
+      apiName: "appViewModule",
+      displayName: "appViewModule",
+      pluralDisplayName: "appViewModule",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAppViewModule,
     metadata: {
-      apiName: "hostedModules",
-      displayName: "hostedModules",
-      pluralDisplayName: "hostedModules",
+      apiName: "wasmArtifacts",
+      displayName: "wasmArtifacts",
+      pluralDisplayName: "wasmArtifacts",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigratesOperation = defineLink({
-  apiName: "migratesOperation",
+export const linkMigratedByRecord = defineLink({
+  apiName: "migratedByRecord",
   one: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "migrationRecord",
+      displayName: "migrationRecord",
+      pluralDisplayName: "migrationRecord",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objMigrationRecord,
     metadata: {
-      apiName: "migratingRecords",
-      displayName: "migratingRecords",
-      pluralDisplayName: "migratingRecords",
+      apiName: "wasmArtifacts",
+      displayName: "wasmArtifacts",
+      pluralDisplayName: "wasmArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "networkAwaiPlaywrightAutomationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "networkAwaiPlaywrightAutomationGovernedRecords",
+      displayName: "networkAwaiPlaywrightAutomationGovernedRecords",
+      pluralDisplayName: "networkAwaiPlaywrightAutomationGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAutomationOperation,
     metadata: {
-      apiName: "migratedOperations",
-      displayName: "migratedOperations",
-      pluralDisplayName: "migratedOperations",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkCompilesToArtifact = defineLink({
-  apiName: "compilesToArtifact",
+export const linkToCanonicalParent = defineLink({
+  apiName: "networkAwaiPlaywrightAutomationToCanonicalParent",
   one: {
-    object: objAppViewModule,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "compilingModules",
-      displayName: "compilingModules",
-      pluralDisplayName: "compilingModules",
+      apiName: "networkAwaiPlaywrightAutomationDomainItems",
+      displayName: "networkAwaiPlaywrightAutomationDomainItems",
+      pluralDisplayName: "networkAwaiPlaywrightAutomationDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWasmArtifact,
+    object: objAutomationOperation,
     metadata: {
-      apiName: "compiledArtifacts",
-      displayName: "compiledArtifacts",
-      pluralDisplayName: "compiledArtifacts",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterXrpcEndpoint = defineCreateObjectAction({
-  objectType: objXrpcEndpoint,
-  apiName: "register-xrpc-endpoint",
-  displayName: "Register XRPC Endpoint",
-  description: "Register a new AT Protocol XRPC endpoint for proxying or direct invocation.",
+export const actionRunAutomationOperation = defineCreateObjectAction({
+  objectType: objAutomationOperation,
+  apiName: "run-automation-operation",
+  displayName: "Run Automation Operation",
+  description: "Initiates a new Playwright automation run with specified execution mode and validation digest, enforcing egress policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    namespace: reqStr(),
-    method: reqStr(),
-    endpointPath: reqStr(),
+    operationName: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +475,32 @@ export const actionPromoteWasmArtifact = defineCreateObjectAction({
   objectType: objWasmArtifact,
   apiName: "promote-wasm-artifact",
   displayName: "Promote WASM Artifact",
-  description: "Mark a compiled WASM artifact as published and available for consumption.",
+  description: "Promotes a compiled WASM artifact from staging to published status, updating provenance and publication records.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactPath: reqStr(),
-    sourceHash: reqStr(),
-    buildTimestamp: reqTs(),
+    artifactName: reqStr(),
+    sourceLanguage: reqStr(),
+    publicationStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterXrpcEndpoint = defineCreateObjectAction({
+  objectType: objXrpcEndpoint,
+  apiName: "register-xrpc-endpoint",
+  displayName: "Register XRPC Endpoint",
+  description: "Registers a new AT Protocol XRPC endpoint in the ontology for use by daemon services.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    endpointName: reqStr(),
+    endpointUrl: reqStr(),
+    isRegistered: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,12 +513,12 @@ export const actionRestartDaemonService = defineCreateObjectAction({
   objectType: objDaemonService,
   apiName: "restart-daemon-service",
   displayName: "Restart Daemon Service",
-  description: "Trigger a restart of the daemon process and reset health status.",
+  description: "Restarts a daemon service instance, resetting uptime counters and re-establishing XRPC connections.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    servicePort: reqInt(),
-    maxConcurrency: reqInt(),
+    serviceName: reqStr(),
+    port: reqInt(),
     isHealthy: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -400,32 +532,13 @@ export const actionApplyMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "apply-migration",
   displayName: "Apply Migration",
-  description: "Mark a migration record as completed and apply schema changes.",
+  description: "Applies a schema or data migration step to the ontology, recording affected entities and timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     migrationName: reqStr(),
-    fromVersion: reqStr(),
-    toVersion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunAutomationOperation = defineCreateObjectAction({
-  objectType: objAutomationOperation,
-  apiName: "run-automation-operation",
-  displayName: "Run Automation Operation",
-  description: "Execute a browser automation operation and record the execution timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    operationName: reqStr(),
-    selector: reqStr(),
-    timeoutMs: reqInt(),
+    migrationScript: reqStr(),
+    isApplied: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

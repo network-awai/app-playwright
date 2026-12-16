@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { AutomationOperation } from './AutomationOperation.js';
 import type { XrpcEndpoint } from './XrpcEndpoint.js';
-import type { AppViewModule } from './AppViewModule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,41 @@ import type {
 
 export namespace DaemonService {
   export type PropertyKeys =
-    | 'avgLatencyMs'
+    | 'canonicalTargetId'
+    | 'cpuUtilization'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isHealthy'
-    | 'maxConcurrency'
-    | 'servicePort'
-    | 'startedAt'
+    | 'lastRestartedAt'
+    | 'ontologyVerificationState'
+    | 'port'
+    | 'repositoryAnchorId'
+    | 'serviceName'
     | 'updatedAt'
+    | 'uptimeSeconds'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostingServices: AppViewModule.ObjectSet;
-    readonly routingServices: XrpcEndpoint.ObjectSet;
+    readonly operations: $SingleLinkAccessor<AutomationOperation>;
+    readonly xrpcEndpoint: XrpcEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AvgLatencyMs'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgLatencyMs: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CpuUtilization'
+     */
+    readonly cpuUtilization: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,27 +92,45 @@ export namespace DaemonService {
     /**
      *   property status: active
      *
-     *   display name: 'MaxConcurrency'
+     *   display name: 'LastRestartedAt'
      */
-    readonly maxConcurrency: $PropType['integer'] | undefined;
+    readonly lastRestartedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ServicePort'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly servicePort: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'Port'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly port: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ServiceName'
+     */
+    readonly serviceName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UptimeSeconds'
+     */
+    readonly uptimeSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface DaemonService extends $ObjectTypeDefinition {
     strictProps: DaemonService.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DaemonService';
-    description: 'A long-running Node.js daemon process that orchestrates operations, value references, and XRPC calls.';
+    description: 'A long-running TypeScript daemon process that mediates XRPC calls and value-ref operations for the automation platform.';
     displayName: 'Daemon Service';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface DaemonService extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingServices: $ObjectMetadata.Link<AppViewModule, true>;
-      routingServices: $ObjectMetadata.Link<XrpcEndpoint, true>;
+      operations: $ObjectMetadata.Link<AutomationOperation, false>;
+      xrpcEndpoint: $ObjectMetadata.Link<XrpcEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +192,15 @@ export interface DaemonService extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgLatencyMs'
+       *   display name: 'CanonicalTargetId'
        */
-      avgLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CpuUtilization'
+       */
+      cpuUtilization: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +240,45 @@ export interface DaemonService extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxConcurrency'
+       *   display name: 'LastRestartedAt'
        */
-      maxConcurrency: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastRestartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ServicePort'
+       *   display name: 'OntologyVerificationState'
        */
-      servicePort: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'Port'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      port: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ServiceName'
+       */
+      serviceName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UptimeSeconds'
+       */
+      uptimeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

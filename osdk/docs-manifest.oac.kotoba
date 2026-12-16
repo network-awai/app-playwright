@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for network-awai/app-playwright
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.networkawaiplaywrightautomation.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-playwright")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4105)
+    (:md/sha256 "8032a06119ac8b60c5cb0170a258e4a473024673e9f2014f39ef7dd46498b89a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 1049)
+    (:md/sha256 "76bd6d2ceee719e78462f8a0f7208b851a9b8bc7aeb7279b413d9a22df33872f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "daemon/README.md")
+    (:md/role :readme)
+    (:md/bytes 4860)
+    (:md/sha256 "36fd29196949c80d80ad982fdb5879df8a952afc9f1da4de929b44771973a6b7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/playwright-op-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2707)
+    (:md/sha256 "3594f7165648f7f26c29e3e5f540cb2b65e7b322436cf3c747cb1804f50757b4"))
+
+)

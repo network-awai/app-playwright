@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AutomationOperation } from './AutomationOperation.js';
+import type { WasmArtifact } from './WasmArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,46 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
+    | 'affectedEntities'
     | 'appliedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fromVersion'
     | 'governanceStatus'
-    | 'isCompleted'
+    | 'isApplied'
     | 'migrationName'
-    | 'toVersion'
+    | 'migrationScript'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackAvailable'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migratingRecords: AutomationOperation.ObjectSet;
+    readonly wasmArtifacts: $SingleLinkAccessor<WasmArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AffectedEntities'
+     */
+    readonly affectedEntities: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'AppliedAt'
      */
     readonly appliedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,21 +84,15 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FromVersion'
-     */
-    readonly fromVersion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsCompleted'
+     *   display name: 'IsApplied'
      */
-    readonly isCompleted: $PropType['boolean'] | undefined;
+    readonly isApplied: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +102,27 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ToVersion'
+     *   display name: 'MigrationScript'
      */
-    readonly toVersion: $PropType['string'] | undefined;
+    readonly migrationScript: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackAvailable'
+     */
+    readonly rollbackAvailable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record tracking schema or data migration steps defined in migration.edn.';
+    description: 'A record tracking schema or data migration steps applied to the ontology during platform evolution.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratingRecords: $ObjectMetadata.Link<AutomationOperation, true>;
+      wasmArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AffectedEntities'
+       */
+      affectedEntities: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'AppliedAt'
        */
       appliedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,21 +231,15 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FromVersion'
-       */
-      fromVersion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsCompleted'
+       *   display name: 'IsApplied'
        */
-      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApplied: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +249,27 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ToVersion'
+       *   display name: 'MigrationScript'
        */
-      toVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationScript: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackAvailable'
+       */
+      rollbackAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
